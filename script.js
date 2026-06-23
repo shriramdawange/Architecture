@@ -1,17 +1,40 @@
 /* ==========================================
    RUSHAB CHATRE - ARCHITECTURE & DESIGN
-   Premium Interactive Scripts
+   Advanced Interactive JavaScript
    ========================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Loader
+    // ========== INITIALIZATION ==========
+    initLoader();
+    initCursor();
+    initNavbar();
+    initMobileMenu();
+    initScrollAnimations();
+    initSmoothScroll();
+    initFormHandling();
+    initInteractiveCursor();
+    initParallaxEffects();
+    initCounterAnimation();
+    initMagneticButtons();
+    initProjectCards();
+    initServiceCards();
+    initTestimonialAnimation();
+
+    console.log('%c Rushab Chatre - Architecture & Design ', 'background: linear-gradient(135deg, #d4af37, #6366f1); color: white; font-size: 16px; font-weight: bold; padding: 10px 20px; border-radius: 5px;');
+    console.log('%c Visionary Architecture Studio ', 'color: #d4af37; font-size: 12px; font-style: italic;');
+});
+
+// ========== LOADER ANIMATION ==========
+function initLoader() {
     const loader = document.querySelector('.loader');
+    
     setTimeout(() => {
         loader.classList.add('hidden');
-        initAnimations();
     }, 2500);
+}
 
-    // Custom Cursor
+// ========== CUSTOM CURSOR ==========
+function initCursor() {
     const cursorDot = document.querySelector('.cursor-dot');
     const cursorOutline = document.querySelector('.cursor-outline');
 
@@ -24,43 +47,77 @@ document.addEventListener('DOMContentLoaded', () => {
 
         cursorDot.style.left = mouseX + 'px';
         cursorDot.style.top = mouseY + 'px';
+
+        // Update outline with slight delay for smooth trail effect
+        requestAnimationFrame(() => {
+            outlineX += (mouseX - outlineX) * 0.2;
+            outlineY += (mouseY - outlineY) * 0.2;
+
+            cursorOutline.style.left = outlineX + 'px';
+            cursorOutline.style.top = outlineY + 'px';
+        });
     });
+}
 
-    function animateCursor() {
-        outlineX += (mouseX - outlineX) * 0.15;
-        outlineY += (mouseY - outlineY) * 0.15;
+// ========== INTERACTIVE CURSOR ==========
+function initInteractiveCursor() {
+    const cursorOutline = document.querySelector('.cursor-outline');
+    const interactiveElements = document.querySelectorAll(
+        'a, button, .project-card, .service-card, .testimonial-card, input, textarea, select'
+    );
 
-        cursorOutline.style.left = outlineX + 'px';
-        cursorOutline.style.top = outlineY + 'px';
-
-        requestAnimationFrame(animateCursor);
-    }
-    animateCursor();
-
-    // Cursor hover effect
-    const interactiveElements = document.querySelectorAll('a, button, .project-card, .service-card, .form-group input, .form-group textarea, .form-group select');
     interactiveElements.forEach(el => {
-        el.addEventListener('mouseenter', () => cursorOutline.classList.add('hover'));
-        el.addEventListener('mouseleave', () => cursorOutline.classList.remove('hover'));
+        el.addEventListener('mouseenter', () => {
+            cursorOutline.classList.add('hover');
+        });
+        
+        el.addEventListener('mouseleave', () => {
+            cursorOutline.classList.remove('hover');
+        });
     });
+}
 
-    // Navbar scroll effect
+// ========== NAVBAR ==========
+function initNavbar() {
     const navbar = document.querySelector('.navbar');
-    let lastScroll = 0;
+    let lastScrollTop = 0;
 
     window.addEventListener('scroll', () => {
-        const currentScroll = window.pageYOffset;
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
 
-        if (currentScroll > 100) {
+        if (scrollTop > 100) {
             navbar.classList.add('scrolled');
         } else {
             navbar.classList.remove('scrolled');
         }
 
-        lastScroll = currentScroll;
+        lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
     });
 
-    // Mobile Menu
+    // Navbar link active state
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('section');
+
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            if (pageYOffset >= sectionTop - 200) {
+                current = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href').slice(1) === current) {
+                link.classList.add('active');
+            }
+        });
+    });
+}
+
+// ========== MOBILE MENU ==========
+function initMobileMenu() {
     const menuBtn = document.querySelector('.nav-menu-btn');
     const mobileMenu = document.querySelector('.mobile-menu');
     const mobileLinks = document.querySelectorAll('.mobile-link');
@@ -79,9 +136,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Smooth scroll for anchor links
+    // Close menu on outside click
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.navbar') && mobileMenu.classList.contains('active')) {
+            menuBtn.classList.remove('active');
+            mobileMenu.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    });
+}
+
+// ========== SMOOTH SCROLL ==========
+function initSmoothScroll() {
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
+        anchor.addEventListener('click', function (e) {
             e.preventDefault();
             const target = document.querySelector(this.getAttribute('href'));
             if (target) {
@@ -92,76 +160,76 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+}
 
-    // Scroll Reveal Animation
-    function initAnimations() {
-        const revealElements = document.querySelectorAll('[data-reveal]');
+// ========== SCROLL REVEAL ANIMATIONS ==========
+function initScrollAnimations() {
+    const revealElements = document.querySelectorAll('[data-reveal]');
 
-        const revealObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const delay = entry.target.dataset.delay || 0;
-                    setTimeout(() => {
-                        entry.target.classList.add('revealed');
-                    }, delay * 1000);
-                    revealObserver.unobserve(entry.target);
-                }
-            });
-        }, {
-            threshold: 0.15,
-            rootMargin: '0px 0px -50px 0px'
+    const observerOptions = {
+        threshold: 0.15,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const delay = entry.target.dataset.delay || 0;
+                setTimeout(() => {
+                    entry.target.classList.add('revealed');
+                }, delay * 100);
+                revealObserver.unobserve(entry.target);
+            }
         });
+    }, observerOptions);
 
-        revealElements.forEach(el => revealObserver.observe(el));
+    revealElements.forEach(el => revealObserver.observe(el));
 
-        // Hero specific animations
-        setTimeout(() => {
-            document.querySelector('.hero-subtitle').classList.add('revealed');
-        }, 300);
-
-        document.querySelectorAll('.hero-title .word').forEach((word, i) => {
+    // Hero title word reveal animation
+    setTimeout(() => {
+        const heroWords = document.querySelectorAll('.hero-title .word');
+        heroWords.forEach((word, index) => {
             setTimeout(() => {
                 word.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
                 word.style.opacity = '1';
-                word.style.transform = 'translateY(0)';
-            }, 500 + (i * 200));
+                word.style.transform = 'translateY(0) rotateX(0)';
+            }, 500 + (index * 150));
         });
+    }, 500);
 
-        setTimeout(() => {
-            document.querySelector('.hero-desc').classList.add('revealed');
-        }, 900);
+    // Hero badge animation
+    setTimeout(() => {
+        const badge = document.querySelector('.hero-badge');
+        if (badge) {
+            badge.style.opacity = '1';
+            badge.style.transform = 'translateY(0)';
+        }
+    }, 300);
+}
 
-        setTimeout(() => {
-            document.querySelector('.hero-cta').classList.add('revealed');
-        }, 1100);
-
-        setTimeout(() => {
-            document.querySelector('.hero-image-wrapper').classList.add('revealed');
-        }, 700);
-    }
-
-    // Counter Animation
+// ========== COUNTER ANIMATION ==========
+function initCounterAnimation() {
     const counters = document.querySelectorAll('[data-count]');
+
     const counterObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 const target = parseInt(entry.target.dataset.count);
                 const duration = 2000;
-                const start = 0;
                 const startTime = performance.now();
 
-                function updateCounter(currentTime) {
+                const updateCounter = (currentTime) => {
                     const elapsed = currentTime - startTime;
                     const progress = Math.min(elapsed / duration, 1);
                     const easeOut = 1 - Math.pow(1 - progress, 3);
-                    const current = Math.floor(start + (target - start) * easeOut);
+                    const current = Math.floor(target * easeOut);
 
                     entry.target.textContent = current;
 
                     if (progress < 1) {
                         requestAnimationFrame(updateCounter);
                     }
-                }
+                };
 
                 requestAnimationFrame(updateCounter);
                 counterObserver.unobserve(entry.target);
@@ -170,237 +238,380 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { threshold: 0.5 });
 
     counters.forEach(counter => counterObserver.observe(counter));
+}
 
-    // Testimonials Slider
-    const testimonialCards = document.querySelectorAll('.testimonial-card');
-    const dots = document.querySelectorAll('.dot');
-    const prevBtn = document.querySelector('.test-prev');
-    const nextBtn = document.querySelector('.test-next');
-    let currentSlide = 0;
-    let autoSlideInterval;
-
-    function showSlide(index) {
-        testimonialCards.forEach((card, i) => {
-            card.classList.remove('active');
-            dots[i].classList.remove('active');
-        });
-
-        testimonialCards[index].classList.add('active');
-        dots[index].classList.add('active');
-    }
-
-    function nextSlide() {
-        currentSlide = (currentSlide + 1) % testimonialCards.length;
-        showSlide(currentSlide);
-    }
-
-    function prevSlide() {
-        currentSlide = (currentSlide - 1 + testimonialCards.length) % testimonialCards.length;
-        showSlide(currentSlide);
-    }
-
-    function startAutoSlide() {
-        autoSlideInterval = setInterval(nextSlide, 5000);
-    }
-
-    function stopAutoSlide() {
-        clearInterval(autoSlideInterval);
-    }
-
-    nextBtn.addEventListener('click', () => {
-        stopAutoSlide();
-        nextSlide();
-        startAutoSlide();
-    });
-
-    prevBtn.addEventListener('click', () => {
-        stopAutoSlide();
-        prevSlide();
-        startAutoSlide();
-    });
-
-    dots.forEach((dot, i) => {
-        dot.addEventListener('click', () => {
-            stopAutoSlide();
-            currentSlide = i;
-            showSlide(currentSlide);
-            startAutoSlide();
-        });
-    });
-
-    startAutoSlide();
-
-    // Parallax effect on hero image
-    const heroImage = document.querySelector('.hero-image-wrapper');
-    if (heroImage && window.innerWidth > 1024) {
-        window.addEventListener('scroll', () => {
-            const scrolled = window.pageYOffset;
-            const rate = scrolled * 0.15;
-            heroImage.style.transform = `translateY(calc(-50% + ${rate}px))`;
-        });
-    }
-
-    // Form handling
+// ========== FORM HANDLING ==========
+function initFormHandling() {
     const contactForm = document.getElementById('contactForm');
+    
+    if (!contactForm) return;
+
     contactForm.addEventListener('submit', (e) => {
         e.preventDefault();
 
-        const btn = contactForm.querySelector('.btn-submit');
-        const originalText = btn.innerHTML;
+        const submitBtn = contactForm.querySelector('.btn-submit');
+        const originalHTML = submitBtn.innerHTML;
+        const formData = new FormData(contactForm);
 
-        btn.innerHTML = '<span>Sending...</span>';
-        btn.disabled = true;
+        // Show loading state
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>Sending your message...</span>';
 
+        // Simulate form submission
         setTimeout(() => {
-            btn.innerHTML = '<span>Message Sent!</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>';
-            btn.style.background = '#4a9';
+            submitBtn.innerHTML = '<span>✓ Message Sent Successfully!</span>';
+            submitBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
 
+            // Reset after 2 seconds
             setTimeout(() => {
-                btn.innerHTML = originalText;
-                btn.style.background = '';
-                btn.disabled = false;
+                submitBtn.innerHTML = originalHTML;
+                submitBtn.style.background = '';
+                submitBtn.disabled = false;
                 contactForm.reset();
             }, 2000);
         }, 1500);
     });
+}
 
-    // Magnetic effect on buttons
-    const magneticElements = document.querySelectorAll('.btn-primary, .btn-outline, .btn-submit');
-    magneticElements.forEach(el => {
-        el.addEventListener('mousemove', (e) => {
-            const rect = el.getBoundingClientRect();
+// ========== MAGNETIC BUTTON EFFECT ==========
+function initMagneticButtons() {
+    const magneticButtons = document.querySelectorAll('.btn-primary, .btn-secondary, .btn-submit');
+
+    magneticButtons.forEach(btn => {
+        btn.addEventListener('mousemove', (e) => {
+            const rect = btn.getBoundingClientRect();
             const x = e.clientX - rect.left - rect.width / 2;
             const y = e.clientY - rect.top - rect.height / 2;
 
-            el.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+            btn.style.transform = `translate(${x * 0.15}px, ${y * 0.15}px)`;
         });
 
-        el.addEventListener('mouseleave', () => {
-            el.style.transform = 'translate(0, 0)';
+        btn.addEventListener('mouseleave', () => {
+            btn.style.transform = 'translate(0, 0)';
         });
     });
+}
 
-    // Project card tilt effect
+// ========== PROJECT CARDS ==========
+function initProjectCards() {
     const projectCards = document.querySelectorAll('.project-card');
+
     projectCards.forEach(card => {
         card.addEventListener('mousemove', (e) => {
             const rect = card.getBoundingClientRect();
             const x = (e.clientX - rect.left) / rect.width - 0.5;
             const y = (e.clientY - rect.top) / rect.height - 0.5;
 
-            card.style.transform = `perspective(1000px) rotateY(${x * 5}deg) rotateX(${-y * 5}deg) translateY(-5px)`;
+            card.style.transform = `perspective(1000px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-10px)`;
         });
 
         card.addEventListener('mouseleave', () => {
             card.style.transform = 'perspective(1000px) rotateY(0) rotateX(0) translateY(0)';
         });
     });
+}
 
-    // Service card hover glow
+// ========== SERVICE CARDS ==========
+function initServiceCards() {
     const serviceCards = document.querySelectorAll('.service-card');
+
     serviceCards.forEach(card => {
         card.addEventListener('mouseenter', () => {
-            card.style.boxShadow = '0 20px 60px rgba(201, 169, 110, 0.1)';
+            card.style.boxShadow = '0 25px 50px rgba(99, 102, 241, 0.2)';
         });
+
         card.addEventListener('mouseleave', () => {
             card.style.boxShadow = '';
         });
     });
+}
 
-    // Process step line animation
-    const processSteps = document.querySelectorAll('.process-step');
-    const processObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('revealed');
-                processObserver.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.3 });
+// ========== TESTIMONIAL CAROUSEL ==========
+function initTestimonialAnimation() {
+    const testimonialCards = document.querySelectorAll('.testimonial-card');
+    
+    if (testimonialCards.length < 2) return;
 
-    processSteps.forEach(step => processObserver.observe(step));
+    let autoScroll = true;
 
-    // Text scramble effect on nav links hover
-    class TextScramble {
-        constructor(el) {
-            this.el = el;
-            this.chars = '!<>-_\/[]{}—=+*^?#________';
-            this.update = this.update.bind(this);
-        }
+    // Add scroll animation to cards
+    testimonialCards.forEach((card, index) => {
+        card.style.animation = `slideIn 0.8s ease ${index * 0.2}s forwards`;
+    });
+}
 
-        setText(newText) {
-            const oldText = this.el.innerText;
-            const length = Math.max(oldText.length, newText.length);
-            const promise = new Promise((resolve) => this.resolve = resolve);
-            this.queue = [];
+// ========== PARALLAX EFFECTS ==========
+function initParallaxEffects() {
+    const parallaxElements = document.querySelectorAll('[data-parallax]');
 
-            for (let i = 0; i < length; i++) {
-                const from = oldText[i] || '';
-                const to = newText[i] || '';
-                const start = Math.floor(Math.random() * 20);
-                const end = start + Math.floor(Math.random() * 20);
-                this.queue.push({ from, to, start, end });
-            }
+    if (parallaxElements.length === 0) return;
 
-            cancelAnimationFrame(this.frameRequest);
-            this.frame = 0;
-            this.update();
-            return promise;
-        }
+    window.addEventListener('scroll', () => {
+        parallaxElements.forEach(element => {
+            const scrollY = window.pageYOffset;
+            const elementOffset = element.offsetTop;
+            const distance = scrollY - elementOffset;
+            const speed = element.dataset.parallax || 0.5;
 
-        update() {
-            let output = '';
-            let complete = 0;
-
-            for (let i = 0, n = this.queue.length; i < n; i++) {
-                let { from, to, start, end, char } = this.queue[i];
-
-                if (this.frame >= end) {
-                    complete++;
-                    output += to;
-                } else if (this.frame >= start) {
-                    if (!char || Math.random() < 0.28) {
-                        char = this.randomChar();
-                        this.queue[i].char = char;
-                    }
-                    output += `<span style="color: var(--color-accent)">${char}</span>`;
-                } else {
-                    output += from;
-                }
-            }
-
-            this.el.innerHTML = output;
-
-            if (complete === this.queue.length) {
-                this.resolve();
-            } else {
-                this.frameRequest = requestAnimationFrame(this.update);
-                this.frame++;
-            }
-        }
-
-        randomChar() {
-            return this.chars[Math.floor(Math.random() * this.chars.length)];
-        }
-    }
-
-    // Apply scramble to nav links
-    document.querySelectorAll('.nav-link').forEach(link => {
-        const originalText = link.textContent;
-        const fx = new TextScramble(link);
-
-        link.addEventListener('mouseenter', () => {
-            fx.setText(originalText);
+            element.style.transform = `translateY(${distance * speed}px)`;
         });
     });
 
-    // Preload images for smoother experience
-    const images = document.querySelectorAll('img');
+    // Hero image parallax
+    const heroImage = document.querySelector('.hero-visual');
+    if (heroImage) {
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            heroImage.style.transform = `translateY(calc(-50% + ${scrolled * 0.15}px))`;
+        });
+    }
+}
+
+// ========== TEXT ANIMATION ON HOVER ==========
+class TextScramble {
+    constructor(el) {
+        this.el = el;
+        this.chars = '!<>-_\\/[]{}—=+*^?#________';
+        this.update = this.update.bind(this);
+    }
+
+    setText(newText) {
+        const oldText = this.el.innerText;
+        const length = Math.max(oldText.length, newText.length);
+        const promise = new Promise((resolve) => this.resolve = resolve);
+        this.queue = [];
+
+        for (let i = 0; i < length; i++) {
+            const from = oldText[i] || '';
+            const to = newText[i] || '';
+            const start = Math.floor(Math.random() * 20);
+            const end = start + Math.floor(Math.random() * 20);
+            this.queue.push({ from, to, start, end });
+        }
+
+        cancelAnimationFrame(this.frameRequest);
+        this.frame = 0;
+        this.update();
+        return promise;
+    }
+
+    update() {
+        let output = '';
+        let complete = 0;
+
+        for (let i = 0, n = this.queue.length; i < n; i++) {
+            let { from, to, start, end, char } = this.queue[i];
+
+            if (this.frame >= end) {
+                complete++;
+                output += to;
+            } else if (this.frame >= start) {
+                if (!char || Math.random() < 0.28) {
+                    char = this.randomChar();
+                    this.queue[i].char = char;
+                }
+                output += `<span style="color: var(--color-accent)">${char}</span>`;
+            } else {
+                output += from;
+            }
+        }
+
+        this.el.innerHTML = output;
+
+        if (complete === this.queue.length) {
+            this.resolve();
+        } else {
+            this.frameRequest = requestAnimationFrame(this.update);
+            this.frame++;
+        }
+    }
+
+    randomChar() {
+        return this.chars[Math.floor(Math.random() * this.chars.length)];
+    }
+}
+
+// Apply text scramble to nav links
+document.querySelectorAll('.nav-link').forEach(link => {
+    const originalText = link.textContent;
+    const fx = new TextScramble(link);
+
+    link.addEventListener('mouseenter', () => {
+        fx.setText(originalText);
+    });
+});
+
+// ========== LAZY LOADING IMAGES ==========
+const imageObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const img = entry.target;
+            img.src = img.dataset.src || img.src;
+            img.classList.add('loaded');
+            observer.unobserve(img);
+        }
+    });
+});
+
+document.querySelectorAll('img').forEach(img => imageObserver.observe(img));
+
+// ========== KEYBOARD NAVIGATION ==========
+document.addEventListener('keydown', (e) => {
+    // Close mobile menu with Escape key
+    if (e.key === 'Escape') {
+        const mobileMenu = document.querySelector('.mobile-menu');
+        const menuBtn = document.querySelector('.nav-menu-btn');
+        
+        if (mobileMenu.classList.contains('active')) {
+            menuBtn.classList.remove('active');
+            mobileMenu.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    }
+});
+
+// ========== PERFORMANCE OPTIMIZATION ==========
+// Debounce scroll events
+let scrollTimeout;
+window.addEventListener('scroll', () => {
+    clearTimeout(scrollTimeout);
+    scrollTimeout = setTimeout(() => {
+        // Perform scroll-related calculations
+    }, 100);
+}, { passive: true });
+
+// Preload critical images
+function preloadImages() {
+    const images = document.querySelectorAll('img[src]');
     images.forEach(img => {
         const preloadImg = new Image();
         preloadImg.src = img.src;
     });
+}
 
-    console.log('%c Rushab Chatre Architecture ', 'background: #c9a96e; color: #0a0a0a; font-size: 20px; font-weight: bold; padding: 10px 20px;');
-    console.log('%c Designed with precision. ', 'color: #c9a96e; font-size: 14px;');
+// Run preload after page load
+window.addEventListener('load', preloadImages);
+
+// ========== PAGE VISIBILITY OPTIMIZATION ==========
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        // Pause animations and heavy operations
+    } else {
+        // Resume animations
+    }
 });
+
+// ========== UTILITY FUNCTIONS ==========
+
+// Smooth scroll to element
+function smoothScrollTo(element, offset = 0) {
+    const targetPosition = element.offsetTop - offset;
+    window.scrollTo({
+        top: targetPosition,
+        behavior: 'smooth'
+    });
+}
+
+// Add class with delay
+function addClassWithDelay(element, className, delay = 0) {
+    setTimeout(() => {
+        element.classList.add(className);
+    }, delay);
+}
+
+// Remove class with delay
+function removeClassWithDelay(element, className, delay = 0) {
+    setTimeout(() => {
+        element.classList.remove(className);
+    }, delay);
+}
+
+// Check if element is in viewport
+function isInViewport(element) {
+    const rect = element.getBoundingClientRect();
+    return (
+        rect.top >= 0 &&
+        rect.left >= 0 &&
+        rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
+        rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+    );
+}
+
+// Get element position relative to viewport
+function getElementPosition(element) {
+    const rect = element.getBoundingClientRect();
+    return {
+        top: rect.top,
+        left: rect.left,
+        bottom: rect.bottom,
+        right: rect.right,
+        center: {
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 2
+        }
+    };
+}
+
+// Animate value counter
+function animateValue(element, start, end, duration = 1000) {
+    const startTime = performance.now();
+
+    const updateValue = (currentTime) => {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(start + (end - start) * easeOut);
+
+        element.textContent = current;
+
+        if (progress < 1) {
+            requestAnimationFrame(updateValue);
+        }
+    };
+
+    requestAnimationFrame(updateValue);
+}
+
+// Create ripple effect
+function createRipple(event, element) {
+    const circle = document.createElement('span');
+    const diameter = Math.max(element.clientWidth, element.clientHeight);
+    const radius = diameter / 2;
+
+    circle.style.width = circle.style.height = diameter + 'px';
+    circle.style.left = (event.clientX - element.getBoundingClientRect().left - radius) + 'px';
+    circle.style.top = (event.clientY - element.getBoundingClientRect().top - radius) + 'px';
+    circle.classList.add('ripple');
+
+    element.appendChild(circle);
+
+    setTimeout(() => circle.remove(), 600);
+}
+
+// ========== ACCESSIBILITY ENHANCEMENTS ==========
+
+// Add focus management for keyboard navigation
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+        document.body.classList.add('keyboard-navigation');
+    }
+});
+
+document.addEventListener('mousedown', () => {
+    document.body.classList.remove('keyboard-navigation');
+});
+
+// ========== DEVELOPMENT HELPERS ==========
+// Enable/disable animations for debugging
+window.animationsEnabled = true;
+
+// Log performance metrics
+if (window.performance && window.performance.timing) {
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            const timing = window.performance.timing;
+            const loadTime = timing.loadEventEnd - timing.navigationStart;
+            console.log(`%c Page Load Time: ${loadTime}ms`, 'color: #d4af37; font-weight: bold;');
+        }, 0);
+    });
+}
